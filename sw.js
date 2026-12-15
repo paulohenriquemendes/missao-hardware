@@ -1,4 +1,4 @@
-const VERSION='f2e9f0fa547f3669',FILES=["assets/admin-BJs3qAj9.css","assets/admin-CeCMLM8T.js","assets/challenges-C91bpL76.css","assets/challenges-Mhv4Y8zr.js","assets/game-Ca67rMe2.js","assets/game-D3OhwH0o.css","index.html","logo.svg","brand-lockup.svg","route-redirect.js"];
+const VERSION='28fa5554ca04c634',FILES=["assets/admin-D69w1LYv.css","assets/admin-DXGEguY1.js","assets/challenges-C91bpL76.css","assets/challenges-Mhv4Y8zr.js","assets/game-Ca67rMe2.js","assets/game-D3OhwH0o.css","index.html","logo.svg","brand-lockup.svg","route-redirect.js"];
 const ROOT=new URL('./',self.location.href),PREFIX='hardware-offline-'+ROOT.pathname+'-',CACHE=PREFIX+VERSION;
 const paths=new Set(FILES.map(f=>new URL(f,ROOT).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
