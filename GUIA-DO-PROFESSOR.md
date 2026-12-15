@@ -184,3 +184,10 @@ O total principal passa a ser **100 PCs + 4 notebooks = 104 desafios**, com até
 - **Ajustes**: altere os gráficos, confira o carregamento ou reabra o tutorial guiado.
 
 O botão de interrogação foi retirado. No celular, use Menu para acessar essas opções; os gráficos leves continuam sendo a configuração inicial.
+
+
+### Conferir nomes e atividades para avaliação
+
+O placar administrativo, as conclusões por computador e o histórico baixado mostram o nome cadastrado junto do apelido, vinculados pelo identificador do aluno. Em Participação dos alunos, Nome completo cadastrado e Apelido no jogo aparecem em colunas separadas. Busque pelo nome ou apelido e use Mostrar alunos para filtrar quem iniciou atividades ou concluiu desafios. Ver respostas abre os exercícios e as alternativas registradas de cada aluno; Baixar planilha CSV inclui o nome cadastrado e as contagens.
+
+O nome é declarado pelo aluno na entrada. Se ele escreveu apenas parte do nome, esse é o dado disponível; o painel não inventa sobrenomes. Registros sem identificação mostram Nome completo não registrado. Escolha a turma, a rodada e, se necessário, o período correspondente à atividade.

@@ -2,7 +2,7 @@ import {money} from './economy.js';
 import {pcLabel,byPcNumber} from './challenge-order.js';
 // Teacher UI never authorizes an action locally: every operation checks the server grant.
 export function setupTeacher({getSession,onReset,notify,onAuthorization=()=>{},onReport=()=>{}}){
- const $=s=>document.querySelector(s);let currentData=null;
+ const $=s=>document.querySelector(s);let currentData=null,loadSerial=0;
  async function call(operation,extra={}){const session=getSession();if(!session)throw new Error('Entre na sala com seu apelido antes de abrir a área do professor.');const {data,error}=await session.client.rpc('lab_admin',{p_operation:operation,p_room:session.room.id,...extra});if(error)throw error;if(!data.ok)throw new Error(data.error);if(data.room&&data.room.id!==getSession().room.id)throw new Error('A turma selecionada mudou. Atualize o painel.');return data;}
  function show(data){
   currentData=data;onAuthorization(!!data.authorized);$('#teacherTools').hidden=!data.authorized;if(!data.authorized)return;
@@ -11,9 +11,17 @@ export function setupTeacher({getSession,onReset,notify,onAuthorization=()=>{},o
   const ranking=$('#teacherRanking');ranking.replaceChildren();for(const entry of [...data.scores].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name))){const li=document.createElement('li');li.textContent=entry.name+' · '+money(entry.score)+' · '+entry.solved+'/'+data.tasks.length+(entry.extra_solved?' · '+entry.extra_solved+' clientes':'');ranking.append(li)}
   const table=$('#teacherRows');table.replaceChildren();for(const task of [...data.tasks].sort((a,b)=>Number(b.shared_solved)-Number(a.shared_solved)||byPcNumber(a,b))){const tr=document.createElement('tr');for(const text of [pcLabel(task.pc),task.shared_solved?'Resolvido · disponível para todos':'Disponível',task.solvers.map(s=>s.name+(s.score===null?' · registro anterior':' · '+money(s.score)+'')).join('\n')||'—',task.solvers.map(s=>s.name+': '+(s.completed_at?new Date(s.completed_at).toLocaleString('pt-BR'):'data não registrada')).join('\n')||'—']){const td=document.createElement('td');td.textContent=text;tr.append(td)}table.append(tr)}$('#resetConfirm').value='';$('#resetRoom').disabled=true;onReport(data);
  }
- async function load(){try{$('#teacherError').textContent='';show(await call('status'))}catch(e){$('#teacherError').textContent=e.message}}
+ async function identified(operation,extra={}){
+ const token=++loadSerial,data=await call(operation,extra);if(token!==loadSerial)return;
+ if(data.authorized){try{const {data:report,error}=await getSession().client.rpc('lab_student_report',{p_room:data.room.id,p_round:data.tasks[0]?.round??data.room.round});if(error)throw error;const names=new Map(report.students.map(s=>[s.user_id,s]));
+ const identify=entry=>{const student=entry.user_id&&names.get(entry.user_id);return {...entry,name:student?.full_name?student.full_name+' (apelido: '+entry.name+')':entry.name+' · nome completo não registrado'};};
+ data.scores=data.scores.map(identify);data.tasks=data.tasks.map(task=>({...task,solvers:task.solvers.map(identify)}));
+ }catch(error){$('#teacherError').textContent='Não foi possível consultar os nomes completos: '+error.message;}}
+ if(token===loadSerial&&data.room?.id===getSession().room.id)show(data);
+ }
+ async function load(){try{$('#teacherError').textContent='';await identified('status')}catch(e){$('#teacherError').textContent=e.message}}
  $('#teacherRefresh').onclick=load;
- $('#teacherRound').onchange=async()=>{try{show(await call('report',{p_round:Number($('#teacherRound').value)}))}catch(e){$('#teacherError').textContent=e.message}};
+ $('#teacherRound').onchange=async()=>{try{await identified('report',{p_round:Number($('#teacherRound').value)})}catch(e){$('#teacherError').textContent=e.message}};
  $('#resetConfirm').oninput=()=>{$('#resetRoom').disabled=$('#resetConfirm').value!=='ZERAR'};
  $('#resetRoom').onclick=async()=>{if($('#resetConfirm').value!=='ZERAR'||!currentData?.authorized||currentData.room.id!==getSession().room.id)return;$('#resetRoom').disabled=true;try{const data=await call('reset',{p_round:currentData.room.round});await getSession().refresh();onReset();show(data);notify('Nova rodada iniciada: 104 equipamentos disponíveis.')}catch(e){$('#teacherError').textContent=e.message}};
  $('#lockTeacher').onclick=async()=>{try{await call('logout');location.assign(document.querySelector('#backToGame').href)}catch(e){$('#teacherError').textContent=e.message}};
